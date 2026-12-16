@@ -1,0 +1,176 @@
+@import "tailwindcss";
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --color-surface: var(--md-sys-color-surface);
+  --color-surface-dim: var(--md-sys-color-surface-dim);
+  --color-surface-container-lowest: var(--md-sys-color-surface-container-lowest);
+  --color-surface-container-low: var(--md-sys-color-surface-container-low);
+  --color-surface-container: var(--md-sys-color-surface-container);
+  --color-surface-container-high: var(--md-sys-color-surface-container-high);
+  --color-surface-container-highest: var(--md-sys-color-surface-container-highest);
+
+  --color-on-surface: var(--md-sys-color-on-surface);
+  --color-on-surface-variant: var(--md-sys-color-on-surface-variant);
+  --color-outline: var(--md-sys-color-outline);
+  --color-outline-variant: var(--md-sys-color-outline-variant);
+
+  --color-primary: var(--md-sys-color-primary);
+  --color-on-primary: var(--md-sys-color-on-primary);
+  --color-primary-container: var(--md-sys-color-primary-container);
+  --color-on-primary-container: var(--md-sys-color-on-primary-container);
+
+  --color-secondary: var(--md-sys-color-secondary);
+  --color-on-secondary: var(--md-sys-color-on-secondary);
+  --color-secondary-container: var(--md-sys-color-secondary-container);
+  --color-on-secondary-container: var(--md-sys-color-on-secondary-container);
+
+  --color-tertiary: var(--md-sys-color-tertiary);
+  --color-on-tertiary: var(--md-sys-color-on-tertiary);
+  --color-tertiary-container: var(--md-sys-color-tertiary-container);
+  --color-on-tertiary-container: var(--md-sys-color-on-tertiary-container);
+}
+
+:root {
+  /* Material 3 Expressive - Warm Saffron & Parchment Light Theme */
+  --md-sys-color-surface: #faf7f2;
+  --md-sys-color-surface-dim: #dfd9d0;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f4efe7;
+  --md-sys-color-surface-container: #eee7dd;
+  --md-sys-color-surface-container-high: #e8e0d4;
+  --md-sys-color-surface-container-highest: #e2d9cc;
+
+  --md-sys-color-on-surface: #1f1b16;
+  --md-sys-color-on-surface-variant: #4f4539;
+  --md-sys-color-outline: #817567;
+  --md-sys-color-outline-variant: #d3c4b4;
+
+  --md-sys-color-primary: #8c4a27;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #ffdbc9;
+  --md-sys-color-on-primary-container: #331200;
+
+  --md-sys-color-secondary: #5e6146;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #e3e6c4;
+  --md-sys-color-on-secondary-container: #1b1d08;
+
+  --md-sys-color-tertiary: #79590c;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #ffdea1;
+  --md-sys-color-on-tertiary-container: #261900;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --md-sys-color-surface: #16130f;
+    --md-sys-color-surface-dim: #16130f;
+    --md-sys-color-surface-container-lowest: #110e0b;
+    --md-sys-color-surface-container-low: #1f1b16;
+    --md-sys-color-surface-container: #231f1a;
+    --md-sys-color-surface-container-high: #2e2923;
+    --md-sys-color-surface-container-highest: #39342d;
+
+    --md-sys-color-on-surface: #ebe1d7;
+    --md-sys-color-on-surface-variant: #d3c4b4;
+    --md-sys-color-outline: #9b8f80;
+    --md-sys-color-outline-variant: #4f4539;
+
+    --md-sys-color-primary: #ffb68e;
+    --md-sys-color-on-primary: #522205;
+    --md-sys-color-primary-container: #703716;
+    --md-sys-color-on-primary-container: #ffdbc9;
+
+    --md-sys-color-secondary: #c7caa9;
+    --md-sys-color-on-secondary: #30331c;
+    --md-sys-color-secondary-container: #464930;
+    --md-sys-color-on-secondary-container: #e3e6c4;
+
+    --md-sys-color-tertiary: #ecc16c;
+    --md-sys-color-on-tertiary: #402d00;
+    --md-sys-color-tertiary-container: #5c4300;
+    --md-sys-color-on-tertiary-container: #ffdea1;
+  }
+}
+
+:root.dark {
+  --md-sys-color-surface: #16130f;
+  --md-sys-color-surface-dim: #16130f;
+  --md-sys-color-surface-container-lowest: #110e0b;
+  --md-sys-color-surface-container-low: #1f1b16;
+  --md-sys-color-surface-container: #231f1a;
+  --md-sys-color-surface-container-high: #2e2923;
+  --md-sys-color-surface-container-highest: #39342d;
+
+  --md-sys-color-on-surface: #ebe1d7;
+  --md-sys-color-on-surface-variant: #d3c4b4;
+  --md-sys-color-outline: #9b8f80;
+  --md-sys-color-outline-variant: #4f4539;
+
+  --md-sys-color-primary: #ffb68e;
+  --md-sys-color-on-primary: #522205;
+  --md-sys-color-primary-container: #703716;
+  --md-sys-color-on-primary-container: #ffdbc9;
+
+  --md-sys-color-secondary: #c7caa9;
+  --md-sys-color-on-secondary: #30331c;
+  --md-sys-color-secondary-container: #464930;
+  --md-sys-color-on-secondary-container: #e3e6c4;
+
+  --md-sys-color-tertiary: #ecc16c;
+  --md-sys-color-on-tertiary: #402d00;
+  --md-sys-color-tertiary-container: #5c4300;
+  --md-sys-color-on-tertiary-container: #ffdea1;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* M3 Expressive Emphasized & Spring Transitions */
+.m3-spring {
+  transition: all 320ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.m3-standard {
+  transition: all 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes shrine-flicker {
+  0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.95; }
+  25% { transform: scaleY(1.08) scaleX(0.96); opacity: 1; }
+  50% { transform: scaleY(0.94) scaleX(1.03); opacity: 0.88; }
+  75% { transform: scaleY(1.05) scaleX(0.98); opacity: 0.98; }
+}
+
+@keyframes shrine-smoke {
+  0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+  20% { opacity: 0.45; }
+  60% { transform: translateY(-70px) translateX(10px) scale(1.25); opacity: 0.25; }
+  100% { transform: translateY(-140px) translateX(-8px) scale(1.6); opacity: 0; }
+}
+
+.animate-flicker {
+  animation: shrine-flicker 2.6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-smoke-1 {
+  animation: shrine-smoke 5.5s ease-out infinite;
+}
+
+.animate-smoke-2 {
+  animation: shrine-smoke 6.5s ease-out 2s infinite;
+}
