@@ -705,6 +705,36 @@ export function createShrineOfferings(
   altarTop.receiveShadow = true;
   altarGroup.add(altarTop);
 
+  // Ornate brass molding rim around the Mal Asuna tabletop
+  const altarBrassRim = new THREE.Mesh(
+    new THREE.BoxGeometry(2.54, 0.025, 1.04),
+    mats.agedBrass,
+  );
+  altarBrassRim.position.y = 0.65;
+  altarGroup.add(altarBrassRim);
+
+  // Ceremonial crimson altar runner cloth draped over the center
+  const altarRunner = new THREE.Mesh(
+    new THREE.BoxGeometry(1.18, 0.012, 1.06),
+    mats.sanctuaryCurtain,
+  );
+  altarRunner.position.y = 0.746;
+  altarRunner.receiveShadow = true;
+  altarGroup.add(altarRunner);
+
+  // Carved brass corner pilasters on the altar pedestal
+  [-1.08, 1.08].forEach((cx) => {
+    [-0.39, 0.39].forEach((cz) => {
+      const cornerPost = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.032, 0.04, 0.46, 10),
+        mats.agedBrass,
+      );
+      cornerPost.position.set(cx, 0.42, cz);
+      cornerPost.castShadow = true;
+      altarGroup.add(cornerPost);
+    });
+  });
+
   attachHitProxy(
     altarGroup,
     [2.6, 0.92, 1.1],

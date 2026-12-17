@@ -84,13 +84,13 @@ export function romanToSinhala(input: string): string {
       out += cons;
       i += consLen;
       const next = lower[i];
-      if (next === "y") {
-        // Yanshaya (consonant + virama + ZWJ + ya)
-        out += "\u0DCA\u200D\u0DBA";
+      if (next === "y" || next === "r") {
+        // Yanshaya (්‍ය) or Rakaransaya (්‍ර)
+        out += next === "y" ? "\u0DCA\u200D\u0DBA" : "\u0DCA\u200D\u0DBB";
         i += 1;
-        const afterY = lower[i];
-        if (afterY && afterY in VOWELS_DEPENDENT) {
-          out += VOWELS_DEPENDENT[afterY];
+        const afterConj = lower[i];
+        if (afterConj && afterConj in VOWELS_DEPENDENT) {
+          out += VOWELS_DEPENDENT[afterConj];
           i += 1;
         } else {
           out += VIRAMA;

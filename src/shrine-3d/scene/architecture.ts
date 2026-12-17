@@ -68,49 +68,64 @@ function createKandyanRoofTier(
 ): THREE.Group {
   const g = new THREE.Group();
 
-  // Four sloped roof panels forming a hipped Kandyan roof
+  // Four mitered trapezoidal roof planes forming a seamless hipped Kandyan roof
   const halfW = width / 2;
   const halfD = depth / 2;
-  const innerInset = 1.15;
-
+  const innerInset = Math.min(1.15, Math.min(halfW, halfD) * 0.65);
+  const topHalfW = Math.max(0.2, halfW - innerInset);
+  const topHalfD = Math.max(0.15, halfD - innerInset);
   const slopeFront = Math.hypot(innerInset, rise);
   const angleFront = Math.atan2(rise, innerInset);
 
-  // Front & back sloped planes
-  [-1, 1].forEach((dir) => {
-    const isFront = dir > 0;
-    const panel = new THREE.Mesh(
-      new THREE.BoxGeometry(width - 0.1, 0.08, slopeFront),
-      mats.terracottaTile,
-    );
-    panel.position.set(0, rise / 2, dir * (halfD - innerInset / 2));
-    panel.rotation.x = isFront ? angleFront : -angleFront;
-    panel.castShadow = true;
-    panel.receiveShadow = true;
-    g.add(panel);
+  // Outer eave corners (y = 0) and top ridge corners (y = rise)
+  const bl = [-halfW, 0, halfD];
+  const br = [halfW, 0, halfD];
+  const tr = [halfW, 0, -halfD];
+  const tl = [-halfW, 0, -halfD];
+  const ubl = [-topHalfW, rise, topHalfD];
+  const ubr = [topHalfW, rise, topHalfD];
+  const utr = [topHalfW, rise, -topHalfD];
+  const utl = [-topHalfW, rise, -topHalfD];
 
-    // Underside timber soffit lining
-    const soffit = new THREE.Mesh(
-      new THREE.PlaneGeometry(width - 0.14, slopeFront - 0.06),
-      mats.darkEbonyWood,
-    );
-    soffit.position.set(0, rise / 2 - 0.045, dir * (halfD - innerInset / 2));
-    soffit.rotation.x = (isFront ? angleFront : -angleFront) + Math.PI / 2;
-    g.add(soffit);
-  });
+  const hipVerts = new Float32Array([
+    // Front face
+    ...bl, ...br, ...ubr, ...bl, ...ubr, ...ubl,
+    // Back face
+    ...tr, ...tl, ...utl, ...tr, ...utl, ...utr,
+    // Left face
+    ...tl, ...bl, ...ubl, ...tl, ...ubl, ...utl,
+    // Right face
+    ...br, ...tr, ...utr, ...br, ...utr, ...ubr,
+  ]);
 
-  // Left & right sloped planes
-  [-1, 1].forEach((dir) => {
-    const panel = new THREE.Mesh(
-      new THREE.BoxGeometry(slopeFront, 0.08, depth - 0.1),
-      mats.terracottaTile,
-    );
-    panel.position.set(dir * (halfW - innerInset / 2), rise / 2, 0);
-    panel.rotation.z = dir > 0 ? -angleFront : angleFront;
-    panel.castShadow = true;
-    panel.receiveShadow = true;
-    g.add(panel);
-  });
+  const hipUvs = new Float32Array([
+    0, 0, width / 2, 0, (width - innerInset) / 2, slopeFront / 2,
+    0, 0, (width - innerInset) / 2, slopeFront / 2, innerInset / 2, slopeFront / 2,
+    0, 0, width / 2, 0, (width - innerInset) / 2, slopeFront / 2,
+    0, 0, (width - innerInset) / 2, slopeFront / 2, innerInset / 2, slopeFront / 2,
+    0, 0, depth / 2, 0, (depth - innerInset) / 2, slopeFront / 2,
+    0, 0, (depth - innerInset) / 2, slopeFront / 2, innerInset / 2, slopeFront / 2,
+    0, 0, depth / 2, 0, (depth - innerInset) / 2, slopeFront / 2,
+    0, 0, (depth - innerInset) / 2, slopeFront / 2, innerInset / 2, slopeFront / 2,
+  ]);
+
+  const hipGeo = new THREE.BufferGeometry();
+  hipGeo.setAttribute('position', new THREE.BufferAttribute(hipVerts, 3));
+  hipGeo.setAttribute('uv', new THREE.BufferAttribute(hipUvs, 2));
+  hipGeo.computeVertexNormals();
+
+  const hipRoof = new THREE.Mesh(hipGeo, mats.terracottaTile);
+  hipRoof.castShadow = true;
+  hipRoof.receiveShadow = true;
+  g.add(hipRoof);
+
+  // Underside dark timber soffit (slightly inset below the terracotta tiles)
+  const soffitGeo = hipGeo.clone();
+  const soffitMat = mats.darkEbonyWood.clone();
+  soffitMat.side = THREE.BackSide;
+  const soffitMesh = new THREE.Mesh(soffitGeo, soffitMat);
+  soffitMesh.position.y = -0.04;
+  g.add(soffitMesh);
 
   // Exposed underside timber rafters (Parala) along front eaves — crucial for upward view!
   const rafterCount = Math.floor(width / 0.36);
@@ -176,6 +191,31 @@ function createKandyanRoofTier(
     valR.rotation.y = Math.PI / 2;
     g.add(valR);
   }
+
+  // Gilded brass ridge cap & Kotha finials along the roof crest
+  const ridgeLen = Math.max(0.8, width - innerInset * 2);
+  const ridgeCap = new THREE.Mesh(
+    new THREE.BoxGeometry(ridgeLen, 0.09, 0.14),
+    mats.agedBrass,
+  );
+  ridgeCap.position.set(0, rise + 0.04, 0);
+  g.add(ridgeCap);
+
+  [-ridgeLen / 2, ridgeLen / 2].forEach((kx) => {
+    const kothaBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.06, 0.09, 0.1, 10),
+      mats.agedBrass,
+    );
+    kothaBase.position.set(kx, rise + 0.12, 0);
+    g.add(kothaBase);
+
+    const kothaSpire = new THREE.Mesh(
+      new THREE.ConeGeometry(0.055, 0.28, 10),
+      mats.brushedGold,
+    );
+    kothaSpire.position.set(kx, rise + 0.31, 0);
+    g.add(kothaSpire);
+  });
 
   return g;
 }
@@ -909,6 +949,80 @@ export function buildSandalwoodShrineArchitecture(
   curtainWash.position.set(0, 2.25, -0.05);
   root.add(curtainWash);
 
+  // Hanging Brass Temple Lanterns flanking the central bay (as in the Dalada Maligawa ground story)
+  [-1.95, 1.95].forEach((lx) => {
+    const lanternGroup = new THREE.Group();
+    const chain = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.012, 0.012, 0.55, 6),
+      mats.agedBrass,
+    );
+    chain.position.y = 0.42;
+    lanternGroup.add(chain);
+
+    const cap = new THREE.Mesh(
+      new THREE.ConeGeometry(0.16, 0.14, 8),
+      mats.agedBrass,
+    );
+    cap.position.y = 0.16;
+    lanternGroup.add(cap);
+
+    const glass = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.1, 0.28, 8),
+      new THREE.MeshStandardMaterial({
+        color: 0xffe4a0,
+        emissive: 0xffaa33,
+        emissiveIntensity: 1.4,
+        roughness: 0.2,
+      }),
+    );
+    glass.position.y = -0.04;
+    lanternGroup.add(glass);
+
+    const bottom = new THREE.Mesh(
+      new THREE.ConeGeometry(0.12, 0.1, 8),
+      mats.agedBrass,
+    );
+    bottom.rotation.x = Math.PI;
+    bottom.position.y = -0.22;
+    lanternGroup.add(bottom);
+
+    const lanternLight = new THREE.PointLight(0xffc266, 0.9, 4.5, 1.6);
+    lanternLight.position.y = -0.04;
+    lanternGroup.add(lanternLight);
+
+    lanternGroup.position.set(lx, 2.85, 1.35);
+    root.add(lanternGroup);
+  });
+
+  // Ceremonial Brass Punkalas (Vases of Plenty) flanking the sanctum terrace
+  [-3.25, 3.25].forEach((vx) => {
+    const vase = new THREE.Group();
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.16, 0.14, 12),
+      mats.agedBrass,
+    );
+    base.position.y = 0.07;
+    vase.add(base);
+
+    const belly = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, 14, 12),
+      mats.agedBrass,
+    );
+    belly.scale.y = 1.25;
+    belly.position.y = 0.34;
+    vase.add(belly);
+
+    const neck = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.13, 0.09, 0.16, 12),
+      mats.agedBrass,
+    );
+    neck.position.y = 0.62;
+    vase.add(neck);
+
+    vase.position.set(vx, 0.42, 0.55);
+    root.add(vase);
+  });
+
   // Carved & Painted Dwarpala Guardian Pilasters framing the curtain & side bays
   [-1.34, 1.34, -2.52, 2.52].forEach((px) => {
     const pilaster = new THREE.Mesh(
@@ -1147,21 +1261,14 @@ export function buildSandalwoodShrineArchitecture(
   const eaveBraceLeft = new THREE.Vector3(-2.95, 8.18, 0.72);
   const eaveBraceRight = new THREE.Vector3(2.95, 8.18, 0.72);
 
-  // Cross-tie beams (seen directly overhead in upward canopy view)
+  // Cross-tie beam & longitudinal canopy beams cleanly framing the canopy
   trussGroup.add(createGoldenBeam(frontLeftNode, frontRightNode, 0.14, mats.trussGold));
-  trussGroup.add(createGoldenBeam(skyReachLeft, skyReachRight, 0.11, mats.trussGold));
-
-  // Longitudinal canopy beams projecting out over the open sky threshold
   trussGroup.add(createGoldenBeam(leftAnchor, frontLeftNode, 0.14, mats.trussGold));
   trussGroup.add(createGoldenBeam(rightAnchor, frontRightNode, 0.14, mats.trussGold));
-  trussGroup.add(createGoldenBeam(frontLeftNode, skyReachLeft, 0.12, mats.trussGold));
-  trussGroup.add(createGoldenBeam(frontRightNode, skyReachRight, 0.12, mats.trussGold));
 
-  // Diagonal golden knee-braces anchoring the cantilevered canopy frame back to the upper roof eaves
+  // Diagonal golden knee-braces anchoring the canopy frame back to the upper roof eaves
   trussGroup.add(createGoldenBeam(roofBraceLeft, frontLeftNode, 0.12, mats.trussGold));
   trussGroup.add(createGoldenBeam(roofBraceRight, frontRightNode, 0.12, mats.trussGold));
-  trussGroup.add(createGoldenBeam(eaveBraceLeft, skyReachLeft, 0.1, mats.trussGold));
-  trussGroup.add(createGoldenBeam(eaveBraceRight, skyReachRight, 0.1, mats.trussGold));
 
   // Vertical golden corner hangers supporting the coffered canopy frame
   [
